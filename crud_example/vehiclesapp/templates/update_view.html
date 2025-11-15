@@ -1,0 +1,30 @@
+<!-- home.html -->
+{% extends 'base.html' %}
+{% block content %}
+<h1>Actualizar Vehículo</h1>
+<form method="post" enctype= multipart/form-data>
+    <!-- Security token -->
+    {% csrf_token %}
+    <!-- Using the formset -->
+    <!-- {{ form.as_p} -->
+    <div class="form-group">
+        {{ form.placa.label_tag }}
+        {{ form.placa }}
+    </div>
+    <div class="form-group">
+        {{ form.marca.label_tag }}
+        {{ form.marca }}
+    </div>
+    <div class="form-group">
+        {{ form.color.label_tag }}
+        {{ form.modelo }}
+    </div>  
+    <div class="form-group">
+        {{ form.modelo.label_tag }}
+        {{ form.color_vehiculo}}
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
+
+
+{% endblock %}

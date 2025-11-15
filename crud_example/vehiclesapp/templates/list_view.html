@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Vehículos</h1>
+<a href="/create/"><i class="fa fa-plus"></i></a>
+<table class="table table-striped">
+    <thead class theader-dark>
+        <tr>
+            <th>Placa</th>
+            <th>Marca</th>
+            <th>Color</th>
+            <th>Modelo</th>
+            <th>&nbsp;</th>
+    </tr>
+    </thead>
+    <tbody>
+        {% for data in dataset %}
+        <tr>
+            <td>{{ data.placa }}</td>
+            <td>{{ data.marca }}</td>
+            <td>{{ data.color }}</td>
+            <td>{{ data.modelo }}</td>
+            <td>
+                <a href="/update/{{ data.id }}/"><i class="fa fa-edit"></i></a>
+                <!-- <a href="/delete"{{ data.id }}">< i class="fa fa-trash"></i></a> -->
+                <a href="#" data-toggle="modal" data-target="deleteModal{{ data.id }}"><i class="fa fa-trash"></i></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% for data in dataset %}
+<!-- Modal -->
+<div class="modal fade" id="deleteModal{{ data.id }}" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    </div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Eliminar Vehículo</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Desea eliminar el registro con ID: {{ data.placa }}?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
+       
