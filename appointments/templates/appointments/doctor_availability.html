@@ -1,0 +1,63 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Disponibilidad - {{ doctor }} - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Disponibilidad del Médico</h2>
+
+        <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+            <h3 style="margin: 0 0 0.5rem 0;">{{ doctor }}</h3>
+            <p style="margin: 0; color: var(--primary-color); font-weight: 600;">{{ doctor.specialty.name }}</p>
+            {% if doctor.bio %}
+            <p style="margin: 0.5rem 0 0 0; color: var(--text-light);">{{ doctor.bio }}</p>
+            {% endif %}
+        </div>
+
+        <form method="get" style="margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="date">Seleccione una fecha:</label>
+                <input type="date" name="date" id="date" value="{{ selected_date|date:'Y-m-d' }}"
+                    min="{{ min_date|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}" onchange="this.form.submit()">
+            </div>
+        </form>
+
+        <h3>Horarios Disponibles - {{ selected_date|date:"d/m/Y" }}</h3>
+
+        {% if available_slots %}
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+            {% for slot in available_slots %}
+            <a href="{% url 'appointment_create' doctor.id %}?date={{ selected_date|date:'Y-m-d' }}&time={{ slot|time:'H:i' }}"
+                class="btn btn-outline" style="text-align: center; padding: 1rem;">
+                {{ slot|time:"H:i" }}
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div
+            style="text-align: center; padding: 3rem; background: var(--bg-light); border-radius: 0.5rem; margin-top: 1.5rem;">
+            <p style="color: var(--text-light); font-size: 1.125rem; margin: 0;">
+                No hay horarios disponibles para esta fecha
+            </p>
+            <p style="color: var(--text-light); margin: 1rem 0 0 0;">
+                Por favor seleccione otra fecha
+            </p>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+            <a href="{% url 'doctor_list' %}" class="btn btn-outline">← Volver a la lista de médicos</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-outline:hover {
+        background-color: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

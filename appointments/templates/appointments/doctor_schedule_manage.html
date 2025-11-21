@@ -1,0 +1,81 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Gestionar Horario - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2>Mi Horario de Atención</h2>
+            <a href="{% url 'doctor_schedule_create' %}" class="btn btn-primary">Agregar Horario</a>
+        </div>
+
+        {% if schedules %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--bg-light); text-align: left;">
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Día</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Hora Inicio</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Hora Fin</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Estado</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem; font-weight: 600;">{{ schedule.get_day_of_week_display }}</td>
+                        <td style="padding: 1rem;">{{ schedule.start_time|time:"H:i" }}</td>
+                        <td style="padding: 1rem;">{{ schedule.end_time|time:"H:i" }}</td>
+                        <td style="padding: 1rem;">
+                            {% if schedule.is_available %}
+                            <span
+                                style="background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                Disponible
+                            </span>
+                            {% else %}
+                            <span
+                                style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                Bloqueado
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{% url 'doctor_schedule_update' schedule.id %}" class="btn btn-outline"
+                                    style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                    Editar
+                                </a>
+                                <a href="{% url 'doctor_schedule_delete' schedule.id %}" class="btn btn-danger"
+                                    style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                    Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-light);">
+            <p style="font-size: 1.125rem; margin-bottom: 1rem;">No tiene horarios configurados</p>
+            <p style="margin-bottom: 1.5rem;">Configure sus horarios de atención para que los pacientes puedan agendar
+                citas</p>
+            <a href="{% url 'doctor_schedule_create' %}" class="btn btn-primary">Agregar Primer Horario</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card" style="background: #dbeafe; border-left: 4px solid var(--primary-color);">
+        <h3 style="margin: 0 0 0.5rem 0;">💡 Consejos</h3>
+        <ul style="margin: 0.5rem 0 0 1.5rem; color: var(--text-dark);">
+            <li>Configure horarios para cada día de la semana que atiende</li>
+            <li>Puede tener múltiples bloques horarios en el mismo día</li>
+            <li>Use el estado "Bloqueado" para días festivos o vacaciones</li>
+            <li>Los pacientes solo podrán agendar en horarios marcados como "Disponible"</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

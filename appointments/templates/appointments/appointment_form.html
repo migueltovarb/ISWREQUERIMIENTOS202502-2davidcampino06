@@ -1,0 +1,108 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}{% if action == 'create' %}Agendar Cita{% else %}Modificar Cita{% endif %} - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px;">
+    <div class="card">
+        <h2>{% if action == 'create' %}Agendar Nueva Cita{% else %}Modificar Cita{% endif %}</h2>
+
+        {% if doctor %}
+        <div style="background: var(--bg-light); padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+            <h3 style="margin: 0 0 0.5rem 0;">{{ doctor }}</h3>
+            <p style="margin: 0; color: var(--text-light);">{{ doctor.specialty.name }}</p>
+            {% if doctor.bio %}
+            <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.875rem;">{{ doctor.bio }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div
+                style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                {% for error in form.non_field_errors %}
+                <p style="margin: 0;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if action == 'create' %}
+            <div class="form-group" style="display: none;">
+                {{ form.doctor }}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                {{ form.date.label_tag }}
+                {{ form.date }}
+                {% if form.date.errors %}
+                <ul class="errorlist">
+                    {% for error in form.date.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                <p class="helptext">Seleccione la fecha de su cita</p>
+            </div>
+
+            <div class="form-group">
+                {{ form.time.label_tag }}
+                {{ form.time }}
+                {% if form.time.errors %}
+                <ul class="errorlist">
+                    {% for error in form.time.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                <p class="helptext">Seleccione la hora de su cita</p>
+            </div>
+
+            <div class="form-group">
+                {{ form.reason.label_tag }}
+                {{ form.reason }}
+                {% if form.reason.errors %}
+                <ul class="errorlist">
+                    {% for error in form.reason.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.notes.label_tag }}
+                {{ form.notes }}
+                {% if form.notes.errors %}
+                <ul class="errorlist">
+                    {% for error in form.notes.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    {% if action == 'create' %}Agendar Cita{% else %}Guardar Cambios{% endif %}
+                </button>
+                <a href="{% if action == 'create' %}{% url 'doctor_list' %}{% else %}{% url 'appointment_list' %}{% endif %}"
+                    class="btn btn-outline" style="flex: 1; text-align: center;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+        {% if doctor %}
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+            <p style="color: var(--text-light); font-size: 0.875rem;">
+                <strong>Nota:</strong> Recibirá una confirmación por correo electrónico una vez agendada la cita.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+﻿{% extends 'appointments/base.html' %}
+
+{% block title %}Encontrar un Medico - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Encontrar un Medico</h2>
+    <form method="get" class="search-form">
+        <div class="form-group">
+            <label for="specialty">Filtrar por Especialidad:</label>
+            <select name="specialty" id="specialty" onchange="this.form.submit()">
+                <option value="">Todas las Especialidades</option>
+                {% for specialty in specialties %}
+                <option value="{{ specialty.id }}" {% if request.GET.specialty == specialty.id|stringformat:"s" %}selected{% endif %}>{{ specialty.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+
+    <div class="doctor-grid">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <h3>{{ doctor }}</h3>
+            <p class="specialty">{{ doctor.specialty.name }}</p>
+            <p>{{ doctor.bio }}</p>
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <a href="{% url 'doctor_availability' doctor.id %}" class="btn btn-outline" style="flex: 1; text-align: center;">Ver Disponibilidad</a>
+                <a href="{% url 'appointment_create' doctor.id %}" class="btn btn-primary" style="flex: 1; text-align: center;">Agendar Cita</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No se encontraron medicos que coincidan con tus criterios.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .doctor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .doctor-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .doctor-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .doctor-card h3 {
+        margin-top: 0;
+        color: var(--text-dark);
+    }
+
+    .specialty {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin: 0.5rem 0;
+    }
+</style>
+{% endblock %}

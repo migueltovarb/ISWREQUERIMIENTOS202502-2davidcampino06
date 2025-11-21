@@ -1,0 +1,108 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Panel de Médico - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Panel de Control - Dr. {{ doctor.user.get_full_name }}</h1>
+        <p style="color: var(--text-light);">{{ doctor.specialty.name }}</p>
+    </div>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h3 style="margin: 0 0 0.5rem 0;">{{ todays_appointments|length }}</h3>
+            <p style="margin: 0; opacity: 0.9;">Citas de Hoy</p>
+        </div>
+        <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+            <h3 style="margin: 0 0 0.5rem 0;">{{ total_scheduled }}</h3>
+            <p style="margin: 0; opacity: 0.9;">Citas Programadas</p>
+        </div>
+        <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+            <h3 style="margin: 0 0 0.5rem 0;">{{ total_completed }}</h3>
+            <p style="margin: 0; opacity: 0.9;">Citas Completadas</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Citas de Hoy - {{ "now"|date:"d/m/Y" }}</h2>
+        {% if todays_appointments %}
+        <div style="margin-top: 1.5rem;">
+            {% for appointment in todays_appointments %}
+            <div
+                style="padding: 1rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <p style="margin: 0; font-weight: 600;">{{ appointment.time|time:"H:i" }} - {{
+                        appointment.patient.get_full_name }}</p>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.875rem;">
+                        📧 {{ appointment.patient.email }}
+                    </p>
+                    {% if appointment.reason %}
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.875rem;">
+                        <strong>Motivo:</strong> {{ appointment.reason }}
+                    </p>
+                    {% endif %}
+                </div>
+                <span
+                    style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                    {{ appointment.get_status_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; padding: 2rem; color: var(--text-light);">No tiene citas programadas para hoy</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Próximas Citas</h2>
+        {% if upcoming_appointments %}
+        <div style="margin-top: 1.5rem;">
+            {% for appointment in upcoming_appointments %}
+            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                <p style="margin: 0; font-weight: 600;">
+                    {{ appointment.date|date:"d/m/Y" }} - {{ appointment.time|time:"H:i" }}
+                </p>
+                <p style="margin: 0.5rem 0 0 0; color: var(--text-dark);">
+                    {{ appointment.patient.get_full_name }}
+                </p>
+                {% if appointment.reason %}
+                <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.875rem;">
+                    {{ appointment.reason|truncatewords:15 }}
+                </p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'doctor_appointments' %}" class="btn btn-outline">Ver Todas las Citas</a>
+        </div>
+        {% else %}
+        <p style="text-align: center; padding: 2rem; color: var(--text-light);">No tiene citas próximas</p>
+        {% endif %}
+    </div>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        <a href="{% url 'doctor_appointments' %}" class="card"
+            style="text-decoration: none; color: inherit; transition: transform 0.3s;">
+            <h3>📅 Ver Todas las Citas</h3>
+            <p style="color: var(--text-light);">Gestione todas sus citas médicas</p>
+        </a>
+        <a href="{% url 'doctor_schedule_manage' %}" class="card"
+            style="text-decoration: none; color: inherit; transition: transform 0.3s;">
+            <h3>🕐 Gestionar Horario</h3>
+            <p style="color: var(--text-light);">Configure su disponibilidad</p>
+        </a>
+    </div>
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+</style>
+{% endblock %}

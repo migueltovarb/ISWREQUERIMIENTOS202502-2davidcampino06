@@ -1,0 +1,82 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Mis Citas - Panel de Médico{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Mis Citas Médicas</h2>
+
+        <form method="get" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+            <div class="form-group" style="margin: 0;">
+                <label for="status">Estado:</label>
+                <select name="status" id="status" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    <option value="SCHEDULED" {% if status_filter=='SCHEDULED' %}selected{% endif %}>Agendadas</option>
+                    <option value="COMPLETED" {% if status_filter=='COMPLETED' %}selected{% endif %}>Completadas
+                    </option>
+                    <option value="CANCELLED" {% if status_filter=='CANCELLED' %}selected{% endif %}>Canceladas</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label for="date">Fecha:</label>
+                <input type="date" name="date" id="date" value="{{ date_filter }}" onchange="this.form.submit()">
+            </div>
+        </form>
+
+        {% if appointments %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--bg-light); text-align: left;">
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Fecha</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Hora</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Paciente</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Contacto</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Motivo</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem;">{{ appointment.date|date:"d/m/Y" }}</td>
+                        <td style="padding: 1rem;">{{ appointment.time|time:"H:i" }}</td>
+                        <td style="padding: 1rem;">{{ appointment.patient.get_full_name }}</td>
+                        <td style="padding: 1rem; font-size: 0.875rem; color: var(--text-light);">
+                            {{ appointment.patient.email }}
+                        </td>
+                        <td style="padding: 1rem; max-width: 300px;">
+                            {{ appointment.reason|default:"-"|truncatewords:10 }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if appointment.status == 'SCHEDULED' %}
+                            <span
+                                style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% elif appointment.status == 'COMPLETED' %}
+                            <span
+                                style="background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% else %}
+                            <span
+                                style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; padding: 3rem; color: var(--text-light);">
+            No se encontraron citas con los filtros seleccionados
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

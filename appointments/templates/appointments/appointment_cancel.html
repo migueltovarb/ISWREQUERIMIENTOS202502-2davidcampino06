@@ -1,0 +1,42 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Cancelar Cita - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <div class="card">
+        <h2>Cancelar Cita</h2>
+
+        <div
+            style="background: #fee2e2; border-left: 4px solid var(--danger-color); padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+            <p style="margin: 0; color: #991b1b;">
+                <strong>⚠️ Advertencia:</strong> Esta acción no se puede deshacer.
+            </p>
+        </div>
+
+        <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0;">Detalles de la Cita</h3>
+            <p style="margin: 0.5rem 0;"><strong>Médico:</strong> {{ appointment.doctor }}</p>
+            <p style="margin: 0.5rem 0;"><strong>Especialidad:</strong> {{ appointment.doctor.specialty.name }}</p>
+            <p style="margin: 0.5rem 0;"><strong>Fecha:</strong> {{ appointment.date|date:"d/m/Y" }}</p>
+            <p style="margin: 0.5rem 0;"><strong>Hora:</strong> {{ appointment.time|time:"H:i" }}</p>
+            {% if appointment.reason %}
+            <p style="margin: 0.5rem 0;"><strong>Motivo:</strong> {{ appointment.reason }}</p>
+            {% endif %}
+        </div>
+
+        <p style="color: var(--text-dark); margin-bottom: 2rem;">
+            ¿Está seguro que desea cancelar esta cita? Recibirá una confirmación por correo electrónico.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-danger" style="flex: 1;">Sí, Cancelar Cita</button>
+                <a href="{% url 'appointment_list' %}" class="btn btn-outline" style="flex: 1; text-align: center;">No,
+                    Volver</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Mis Citas - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2>Mis Citas Médicas</h2>
+            <a href="{% url 'doctor_list' %}" class="btn btn-primary">Agendar Nueva Cita</a>
+        </div>
+
+        <form method="get" style="margin-bottom: 2rem;">
+            <div class="form-group">
+                <label for="status">Filtrar por estado:</label>
+                <select name="status" id="status" onchange="this.form.submit()">
+                    <option value="">Todos los estados</option>
+                    <option value="SCHEDULED" {% if status_filter=='SCHEDULED' %}selected{% endif %}>Agendadas</option>
+                    <option value="COMPLETED" {% if status_filter=='COMPLETED' %}selected{% endif %}>Completadas
+                    </option>
+                    <option value="CANCELLED" {% if status_filter=='CANCELLED' %}selected{% endif %}>Canceladas</option>
+                </select>
+            </div>
+        </form>
+
+        {% if appointments %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--bg-light); text-align: left;">
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Fecha</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Hora</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Médico</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Especialidad</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Estado</th>
+                        <th style="padding: 1rem; border-bottom: 2px solid var(--border-color);">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem;">{{ appointment.date|date:"d/m/Y" }}</td>
+                        <td style="padding: 1rem;">{{ appointment.time|time:"H:i" }}</td>
+                        <td style="padding: 1rem;">{{ appointment.doctor.user.get_full_name }}</td>
+                        <td style="padding: 1rem;">{{ appointment.doctor.specialty.name }}</td>
+                        <td style="padding: 1rem;">
+                            {% if appointment.status == 'SCHEDULED' %}
+                            <span
+                                style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% elif appointment.status == 'COMPLETED' %}
+                            <span
+                                style="background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% else %}
+                            <span
+                                style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if appointment.status == 'SCHEDULED' %}
+                            <div style="display: flex; gap: 0.5rem;">
+                                {% if appointment.can_be_modified %}
+                                <a href="{% url 'appointment_modify' appointment.id %}" class="btn btn-outline"
+                                    style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                    Modificar
+                                </a>
+                                {% endif %}
+                                {% if appointment.can_be_cancelled %}
+                                <a href="{% url 'appointment_cancel' appointment.id %}" class="btn btn-danger"
+                                    style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                    Cancelar
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <span style="color: var(--text-light); font-size: 0.875rem;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if appointment.reason %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td colspan="6"
+                            style="padding: 0.5rem 1rem; background: var(--bg-light); font-size: 0.875rem; color: var(--text-light);">
+                            <strong>Motivo:</strong> {{ appointment.reason }}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-light);">
+            <p style="font-size: 1.125rem;">No tiene citas registradas</p>
+            <a href="{% url 'doctor_list' %}" class="btn btn-primary" style="margin-top: 1rem;">Agendar Primera Cita</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        table {
+            font-size: 0.875rem;
+        }
+
+        th,
+        td {
+            padding: 0.5rem !important;
+        }
+    }
+</style>
+{% endblock %}

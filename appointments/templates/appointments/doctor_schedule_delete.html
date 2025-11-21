@@ -1,0 +1,40 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Eliminar Horario - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <div class="card">
+        <h2>Eliminar Horario</h2>
+
+        <div
+            style="background: #fee2e2; border-left: 4px solid var(--danger-color); padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+            <p style="margin: 0; color: #991b1b;">
+                <strong>⚠️ Advertencia:</strong> Esta acción no se puede deshacer.
+            </p>
+        </div>
+
+        <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0;">Horario a Eliminar</h3>
+            <p style="margin: 0.5rem 0;"><strong>Día:</strong> {{ schedule.get_day_of_week_display }}</p>
+            <p style="margin: 0.5rem 0;"><strong>Horario:</strong> {{ schedule.start_time|time:"H:i" }} - {{
+                schedule.end_time|time:"H:i" }}</p>
+            <p style="margin: 0.5rem 0;"><strong>Estado:</strong> {% if schedule.is_available %}Disponible{% else
+                %}Bloqueado{% endif %}</p>
+        </div>
+
+        <p style="color: var(--text-dark); margin-bottom: 2rem;">
+            ¿Está seguro que desea eliminar este horario de atención?
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-danger" style="flex: 1;">Sí, Eliminar</button>
+                <a href="{% url 'doctor_schedule_manage' %}" class="btn btn-outline"
+                    style="flex: 1; text-align: center;">No, Volver</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

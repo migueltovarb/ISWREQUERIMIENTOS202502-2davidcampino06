@@ -1,0 +1,91 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Inicio - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if user.is_authenticated %}
+    <div class="card">
+        <h1>Bienvenido, {{ user.get_full_name|default:user.username }}! 👋</h1>
+
+        {% if is_doctor %}
+        <p>Panel de control del médico</p>
+        <div style="margin-top: 2rem;">
+            <a href="{% url 'doctor_dashboard' %}" class="btn btn-primary">Ir a Mi Panel</a>
+            <a href="{% url 'doctor_appointments' %}" class="btn btn-outline">Ver Mis Citas</a>
+            <a href="{% url 'doctor_schedule_manage' %}" class="btn btn-outline">Gestionar Horario</a>
+        </div>
+        {% else %}
+        <p>Gestione sus citas médicas de forma fácil y rápida</p>
+        <div style="margin-top: 2rem;">
+            <a href="{% url 'doctor_list' %}" class="btn btn-primary">Encontrar un Médico</a>
+            <a href="{% url 'appointment_list' %}" class="btn btn-outline">Ver Mis Citas</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if upcoming_appointments %}
+    <div class="card">
+        <h2>Próximas Citas 📅</h2>
+        <div style="margin-top: 1rem;">
+            {% for appointment in upcoming_appointments %}
+            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>{{ appointment.date|date:"d/m/Y" }} a las {{ appointment.time|time:"H:i" }}</strong>
+                        {% if is_doctor %}
+                        <p style="margin: 0.5rem 0 0 0; color: var(--text-light);">
+                            Paciente: {{ appointment.patient.get_full_name }}
+                        </p>
+                        {% else %}
+                        <p style="margin: 0.5rem 0 0 0; color: var(--text-light);">
+                            {{ appointment.doctor }}
+                        </p>
+                        {% endif %}
+                        {% if appointment.reason %}
+                        <p style="margin: 0.5rem 0 0 0; color: var(--text-light);">
+                            Motivo: {{ appointment.reason|truncatewords:10 }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <span
+                        style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <h1>Bienvenido a Vitalix 🏥</h1>
+        <p style="font-size: 1.25rem; color: var(--text-light); margin: 1rem 0 2rem 0;">
+            Sistema de Gestión de Citas Médicas
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'register' %}" class="btn btn-primary">Registrarse</a>
+            <a href="{% url 'login' %}" class="btn btn-outline">Iniciar Sesión</a>
+            <a href="{% url 'doctor_list' %}" class="btn btn-outline">Ver Médicos</a>
+        </div>
+    </div>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+        <div class="card">
+            <h3>📅 Agendar Citas</h3>
+            <p>Programe sus citas médicas de forma rápida y sencilla</p>
+        </div>
+        <div class="card">
+            <h3>👨‍⚕️ Médicos Especializados</h3>
+            <p>Encuentre médicos de diferentes especialidades</p>
+        </div>
+        <div class="card">
+            <h3>🔔 Recordatorios</h3>
+            <p>Reciba notificaciones de sus citas programadas</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

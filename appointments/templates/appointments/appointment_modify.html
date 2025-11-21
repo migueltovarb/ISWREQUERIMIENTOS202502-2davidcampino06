@@ -1,0 +1,100 @@
+{% extends 'appointments/base.html' %}
+
+{% block title %}Modificar Cita - Vitalix{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px;">
+    <div class="card">
+        <h2>Modificar Cita</h2>
+
+        <div
+            style="background: #fef3c7; border-left: 4px solid var(--warning-color); padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+            <p style="margin: 0; color: #92400e;">
+                <strong>⚠️ Importante:</strong> Las citas solo pueden modificarse con al menos 24 horas de anticipación.
+            </p>
+        </div>
+
+        <div style="background: var(--bg-light); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0;">Cita Actual</h3>
+            <p style="margin: 0.25rem 0;"><strong>Médico:</strong> {{ appointment.doctor }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Fecha actual:</strong> {{ appointment.date|date:"d/m/Y" }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Hora actual:</strong> {{ appointment.time|time:"H:i" }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div
+                style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                {% for error in form.non_field_errors %}
+                <p style="margin: 0;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                {{ form.date.label_tag }}
+                {{ form.date }}
+                {% if form.date.errors %}
+                <ul class="errorlist">
+                    {% for error in form.date.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.time.label_tag }}
+                {{ form.time }}
+                {% if form.time.errors %}
+                <ul class="errorlist">
+                    {% for error in form.time.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if available_slots %}
+                <p class="helptext">Horarios disponibles:
+                    {% for slot in available_slots|slice:":5" %}
+                    {{ slot|time:"H:i" }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                    {% if available_slots|length > 5 %}...{% endif %}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.reason.label_tag }}
+                {{ form.reason }}
+                {% if form.reason.errors %}
+                <ul class="errorlist">
+                    {% for error in form.reason.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.notes.label_tag }}
+                {{ form.notes }}
+                {% if form.notes.errors %}
+                <ul class="errorlist">
+                    {% for error in form.notes.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar Cambios</button>
+                <a href="{% url 'appointment_list' %}" class="btn btn-outline"
+                    style="flex: 1; text-align: center;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
